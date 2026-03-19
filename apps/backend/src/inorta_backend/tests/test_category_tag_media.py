@@ -7,7 +7,9 @@ from inorta_backend.main import app
 from inorta_backend.db.session import Base, get_db
 
 SQLALCHEMY_DATABASE_URL = "sqlite:///./test_cat_tag_media.db"
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
+)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
@@ -26,6 +28,7 @@ client = TestClient(app)
 
 @pytest.fixture(autouse=True)
 def setup_database():
+    app.dependency_overrides[get_db] = override_get_db
     Base.metadata.create_all(bind=engine)
     yield
     Base.metadata.drop_all(bind=engine)
@@ -33,61 +36,72 @@ def setup_database():
 
 def test_category_crud():
     # Create
-    resp = client.post('/categories', json={'name': 'News', 'slug': 'news'})
+    resp = client.post("/api/categories", json={"name": "News", "slug": "news"})
     assert resp.status_code == 201
     cat = resp.json()
-    assert cat['name'] == 'News'
+    assert cat["name"] == "News"
 
     # List
-    resp = client.get('/categories')
+    resp = client.get("/api/categories")
     assert resp.status_code == 200
     assert len(resp.json()) >= 1
 
     # Update
-    resp = client.put(f"/categories/{cat['id']}", json={'description': 'News items'})
+    resp = client.put(
+        f"/api/categories/{cat['id']}", json={"description": "News items"}
+    )
     assert resp.status_code == 200
-    assert resp.json()['description'] == 'News items'
+    assert resp.json()["description"] == "News items"
 
     # Delete
-    resp = client.delete(f"/categories/{cat['id']}")
+    resp = client.delete(f"/api/categories/{cat['id']}")
     assert resp.status_code == 204
 
 
 def test_tag_crud():
-    resp = client.post('/tags', json={'name': 'python', 'slug': 'python'})
+    resp = client.post("/api/tags", json={"name": "python", "slug": "python"})
     assert resp.status_code == 201
     tag = resp.json()
-    assert tag['slug'] == 'python'
+    assert tag["slug"] == "python"
 
-    resp = client.get('/tags')
+    resp = client.get("/api/tags")
     assert resp.status_code == 200
     assert len(resp.json()) >= 1
 
-    resp = client.put(f"/tags/{tag['id']}", json={'name': 'py'})
+    resp = client.put(f"/api/tags/{tag['id']}", json={"name": "py"})
     assert resp.status_code == 200
-    assert resp.json()['name'] == 'py'
+    assert resp.json()["name"] == "py"
 
-    resp = client.delete(f"/tags/{tag['id']}")
+    resp = client.delete(f"/api/tags/{tag['id']}")
     assert resp.status_code == 204
 
 
 def test_media_crud():
     # Create a user for uploaded_by
-    create_user = client.post('/api/users', json={'email': 'uploader@example.com', 'name': 'Uploader'})
-    user_id = create_user.json()['id']
+    create_user = client.post(
+        "/api/users", json={"email": "uploader@example.com", "name": "Uploader"}
+    )
+    user_id = create_user.json()["id"]
 
-    resp = client.post('/media', json={'filename': 'file.jpg', 'file_path': '/uploads/file.jpg', 'uploaded_by': user_id})
+    resp = client.post(
+        "/api/media",
+        json={
+            "filename": "file.jpg",
+            "file_path": "/uploads/file.jpg",
+            "uploaded_by": user_id,
+        },
+    )
     assert resp.status_code == 201
     media = resp.json()
-    assert media['filename'] == 'file.jpg'
+    assert media["filename"] == "file.jpg"
 
-    resp = client.get('/media')
+    resp = client.get("/api/media")
     assert resp.status_code == 200
     assert len(resp.json()) >= 1
 
-    resp = client.put(f"/media/{media['id']}", json={'alt_text': 'An image'})
+    resp = client.put(f"/api/media/{media['id']}", json={"alt_text": "An image"})
     assert resp.status_code == 200
-    assert resp.json()['alt_text'] == 'An image'
+    assert resp.json()["alt_text"] == "An image"
 
-    resp = client.delete(f"/media/{media['id']}")
+    resp = client.delete(f"/api/media/{media['id']}")
     assert resp.status_code == 204

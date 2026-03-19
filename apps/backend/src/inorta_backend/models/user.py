@@ -18,7 +18,7 @@ class User(Base):
     is_active = Column(Boolean, default=True)
     is_superuser = Column(Boolean, default=False)
 
-    role_id = Column(Integer, ForeignKey('roles.id'), nullable=True)
+    role_id = Column(Integer, ForeignKey("roles.id"), nullable=True)
     role = relationship("Role", backref="users")
 
     created_at = Column(DateTime, default=datetime.utcnow)

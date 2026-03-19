@@ -3,7 +3,12 @@ from typing import List, Optional
 
 from inorta_backend.models.menu import Menu
 from inorta_backend.models.menu_item import MenuItem
-from inorta_backend.schemas.menu import MenuCreate, MenuUpdate, MenuItemCreate, MenuItemUpdate
+from inorta_backend.schemas.menu import (
+    MenuCreate,
+    MenuUpdate,
+    MenuItemCreate,
+    MenuItemUpdate,
+)
 
 
 class MenuService:
@@ -46,8 +51,17 @@ class MenuService:
 
     # MenuItem operations
     @staticmethod
-    def get_menu_items(db: Session, menu_id: int, skip: int = 0, limit: int = 100) -> List[MenuItem]:
-        return db.query(MenuItem).filter(MenuItem.menu_id == menu_id).order_by(MenuItem.order).offset(skip).limit(limit).all()
+    def get_menu_items(
+        db: Session, menu_id: int, skip: int = 0, limit: int = 100
+    ) -> List[MenuItem]:
+        return (
+            db.query(MenuItem)
+            .filter(MenuItem.menu_id == menu_id)
+            .order_by(MenuItem.order)
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
 
     @staticmethod
     def create_menu_item(db: Session, data: MenuItemCreate) -> MenuItem:
@@ -67,7 +81,9 @@ class MenuService:
         return db_obj
 
     @staticmethod
-    def update_menu_item(db: Session, item_id: int, data: MenuItemUpdate) -> Optional[MenuItem]:
+    def update_menu_item(
+        db: Session, item_id: int, data: MenuItemUpdate
+    ) -> Optional[MenuItem]:
         db_obj = db.query(MenuItem).filter(MenuItem.id == item_id).first()
         if not db_obj:
             return None

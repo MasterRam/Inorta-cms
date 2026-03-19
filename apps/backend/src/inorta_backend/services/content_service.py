@@ -41,7 +41,9 @@ class ContentService:
         return db_content
 
     @staticmethod
-    def update_content(db: Session, content_id: int, data: ContentUpdate) -> Optional[Content]:
+    def update_content(
+        db: Session, content_id: int, data: ContentUpdate
+    ) -> Optional[Content]:
         db_content = db.query(Content).filter(Content.id == content_id).first()
         if not db_content:
             return None

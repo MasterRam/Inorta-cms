@@ -34,7 +34,9 @@ class CategoryService:
         return db_obj
 
     @staticmethod
-    def update_category(db: Session, category_id: int, data: CategoryUpdate) -> Optional[Category]:
+    def update_category(
+        db: Session, category_id: int, data: CategoryUpdate
+    ) -> Optional[Category]:
         db_obj = db.query(Category).filter(Category.id == category_id).first()
         if not db_obj:
             return None

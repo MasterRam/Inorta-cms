@@ -33,7 +33,9 @@ class SettingService:
         return db_obj
 
     @staticmethod
-    def update_setting(db: Session, setting_id: int, data: SettingUpdate) -> Optional[Setting]:
+    def update_setting(
+        db: Session, setting_id: int, data: SettingUpdate
+    ) -> Optional[Setting]:
         db_obj = db.query(Setting).filter(Setting.id == setting_id).first()
         if not db_obj:
             return None

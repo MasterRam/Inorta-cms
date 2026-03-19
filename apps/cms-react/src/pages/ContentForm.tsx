@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import type { Content, ContentCreatePayload, Category, Tag } from '@/types/api'
+import type { ContentCreatePayload, Category, Tag } from '@/types/api'
 import { contentService } from '@/services/contentService'
 import { categoryService } from '@/services/categoryService'
 import { tagService } from '@/services/tagService'

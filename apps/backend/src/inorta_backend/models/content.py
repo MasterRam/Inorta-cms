@@ -27,8 +27,8 @@ class Content(Base):
     content = Column(Text, nullable=True)
     excerpt = Column(String(512), nullable=True)
 
-    author_id = Column(Integer, ForeignKey('users.id'), nullable=False)
-    author = relationship('User', backref='contents')
+    author_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    author = relationship("User", backref="contents")
 
     status = Column(Enum(ContentStatus), default=ContentStatus.draft)
     content_type = Column(Enum(ContentType), default=ContentType.post)

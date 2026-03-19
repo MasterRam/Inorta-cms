@@ -7,7 +7,9 @@ from inorta_backend.main import app
 from inorta_backend.db.session import Base, get_db
 
 SQLALCHEMY_DATABASE_URL = "sqlite:///./test_menus.db"
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
+)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
@@ -26,6 +28,7 @@ client = TestClient(app)
 
 @pytest.fixture(autouse=True)
 def setup_database():
+    app.dependency_overrides[get_db] = override_get_db
     Base.metadata.create_all(bind=engine)
     yield
     Base.metadata.drop_all(bind=engine)
@@ -33,31 +36,33 @@ def setup_database():
 
 def test_menu_and_items():
     # Create menu
-    resp = client.post('/menus', json={'name': 'Main Menu', 'location': 'header'})
+    resp = client.post("/api/menus", json={"name": "Main Menu", "location": "header"})
     assert resp.status_code == 201
     menu = resp.json()
-    assert menu['name'] == 'Main Menu'
+    assert menu["name"] == "Main Menu"
 
     # Create menu item
-    resp = client.post('/menu-items', json={'menu_id': menu['id'], 'label': 'Home', 'url': '/'})
+    resp = client.post(
+        "/api/menu-items", json={"menu_id": menu["id"], "label": "Home", "url": "/"}
+    )
     assert resp.status_code == 201
     item = resp.json()
-    assert item['label'] == 'Home'
+    assert item["label"] == "Home"
 
     # List items by menu
-    resp = client.get(f'/menu-items?menu_id={menu["id"]}')
+    resp = client.get(f'/api/menu-items?menu_id={menu["id"]}')
     assert resp.status_code == 200
     assert len(resp.json()) >= 1
 
     # Update item
-    resp = client.put(f"/menu-items/{item['id']}", json={'label': 'Homepage'})
+    resp = client.put(f"/api/menu-items/{item['id']}", json={"label": "Homepage"})
     assert resp.status_code == 200
-    assert resp.json()['label'] == 'Homepage'
+    assert resp.json()["label"] == "Homepage"
 
     # Delete item
-    resp = client.delete(f"/menu-items/{item['id']}")
+    resp = client.delete(f"/api/menu-items/{item['id']}")
     assert resp.status_code == 204
 
     # Delete menu
-    resp = client.delete(f"/menus/{menu['id']}")
+    resp = client.delete(f"/api/menus/{menu['id']}")
     assert resp.status_code == 204
