@@ -422,7 +422,7 @@ def create_content(content: ContentCreate, db: Session = Depends(get_db)):
     except IntegrityError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Could not create content: {exc.orig}",
+            detail="Could not create content: invalid or conflicting data",
         ) from exc
 
 
@@ -445,7 +445,14 @@ def get_content(content_id: int, db: Session = Depends(get_db)):
 def update_content(
     content_id: int, content: ContentUpdate, db: Session = Depends(get_db)
 ):
-    updated = ContentService.update_content(db, content_id, content)
+    try:
+        updated = ContentService.update_content(db, content_id, content)
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Could not update content: invalid or conflicting data",
+        ) from exc
     if not updated:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Content not found"
