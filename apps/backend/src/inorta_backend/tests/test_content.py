@@ -21,17 +21,21 @@ def override_get_db():
         db.close()
 
 
-app.dependency_overrides[get_db] = override_get_db
-
 client = TestClient(app)
 
 
 @pytest.fixture(autouse=True)
 def setup_database():
+    previous = app.dependency_overrides.copy()
     app.dependency_overrides[get_db] = override_get_db
-    Base.metadata.create_all(bind=engine)
-    yield
-    Base.metadata.drop_all(bind=engine)
+    try:
+        Base.metadata.create_all(bind=engine)
+        yield
+    finally:
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous)
+        Base.metadata.drop_all(bind=engine)
+        engine.dispose()
 
 
 def create_user():
@@ -105,3 +109,14 @@ def test_delete_content():
     assert resp.status_code == 204
     get_resp = client.get(f"/api/contents/{content_id}")
     assert get_resp.status_code == 404
+
+
+def test_update_duplicate_slug_fails():
+    author = create_user()
+    first = client.post('/api/contents', json={'title': 'A', 'slug': 'a', 'author_id': author['id']})
+    second = client.post('/api/contents', json={'title': 'B', 'slug': 'b', 'author_id': author['id']})
+    assert first.status_code == second.status_code == 201
+    content_id = second.json()['id']
+    response = client.put(f'/api/contents/{content_id}', json={'slug': 'a'})
+    assert response.status_code == 400
+    assert client.get(f'/api/contents/{content_id}').json()['slug'] == 'b'
