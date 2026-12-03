@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { IconLayoutDashboard, IconUsers, IconSettings, IconBrandReact, IconFileText } from '@tabler/icons-react'
+import { IconLayoutDashboard, IconUsers, IconSettings, IconBrandReact } from '@tabler/icons-react'
 import { ThemeToggle } from './ThemeToggle'
 import { useAuth } from '@/context/AuthContext'
 

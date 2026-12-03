@@ -26,10 +26,7 @@ class UserService:
     @staticmethod
     def create_user(db: Session, user: UserCreate) -> User:
         """Create a new user"""
-        db_user = User(
-            email=user.email,
-            name=user.name
-        )
+        db_user = User(email=user.email, name=user.name)
         db.add(db_user)
         db.commit()
         db.refresh(db_user)
@@ -41,11 +38,11 @@ class UserService:
         db_user = db.query(User).filter(User.id == user_id).first()
         if not db_user:
             return None
-        
+
         update_data = user.model_dump(exclude_unset=True)
         for field, value in update_data.items():
             setattr(db_user, field, value)
-        
+
         db.commit()
         db.refresh(db_user)
         return db_user
@@ -56,7 +53,7 @@ class UserService:
         db_user = db.query(User).filter(User.id == user_id).first()
         if not db_user:
             return False
-        
+
         db.delete(db_user)
         db.commit()
         return True
